@@ -11,6 +11,7 @@ import ActivityList from './ActivityList.jsx';
 import ItineraryView from './ItineraryView.jsx';
 import BudgetView from './BudgetView.jsx';
 import TimelineView from './TimelineView.jsx';
+import Carousel from './Carousel.jsx';
 import ToastContainer, { useToast } from './ToastContainer.jsx';
 import './Dashboard.css';
 
@@ -87,6 +88,7 @@ const Dashboard = () => {
   return (
     <div className="dashboard-container page-container">
       <main className="dashboard-content" ref={dashboardContentRef}>
+        <Carousel />
         <div className="dashboard-layout">
           <div className="dashboard-left">
             <TripList

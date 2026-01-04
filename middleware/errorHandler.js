@@ -46,7 +46,7 @@ export const errorHandler = async (err, req, res, next) => {
                 break;
             case '42P01': // Undefined table
                 statusCode = 500;
-                message = 'Database configuration error';
+                message = 'Database tables not found. Please run: node create-tables.js';
                 break;
             default:
                 // Keep original error for development

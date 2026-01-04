@@ -5,7 +5,7 @@
  * Coordinates between services and sends appropriate responses.
  */
 
-import { createUser, updateUser, findByEmail, findById, updateUserPassword } from '../services/userService.js';
+import { createUser, updateUser, findByEmail, findById, updateUserPassword, deleteUser } from '../services/userService.js';
 import { hashPassword, verifyPassword } from '../utils/password.js';
 import { generateToken } from '../utils/jwt.js';
 import { AppError } from '../middleware/errorHandler.js';

@@ -52,7 +52,7 @@ export const getTripBudget = async (tripId, userId) => {
 
         const dailyBreakdown = dailyBreakdownResult.rows.map(row => ({
             date: row.date,
-            cost: parseFloat(row.daily_cost) || 0,
+            daily_cost: parseFloat(row.daily_cost) || 0,
             activity_count: parseInt(row.activity_count, 10) || 0,
         }));
 

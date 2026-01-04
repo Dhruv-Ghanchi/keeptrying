@@ -27,6 +27,9 @@ async function createTables() {
                 id SERIAL PRIMARY KEY,
                 email VARCHAR(255) NOT NULL UNIQUE,
                 password_hash VARCHAR(255) NOT NULL,
+                full_name VARCHAR(255),
+                avatar_url TEXT,
+                preferences JSONB,
                 created_at TIMESTAMP NOT NULL DEFAULT NOW()
             )
         `);
@@ -72,6 +75,7 @@ async function createTables() {
                 time TIME NOT NULL,
                 title VARCHAR(255) NOT NULL,
                 description TEXT,
+                cost DECIMAL(10, 2) DEFAULT 0.00,
                 created_at TIMESTAMP NOT NULL DEFAULT NOW(),
                 updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
                 CONSTRAINT fk_activities_trip 
@@ -81,7 +85,9 @@ async function createTables() {
                 CONSTRAINT chk_activities_title_length 
                     CHECK (LENGTH(TRIM(title)) > 0 AND LENGTH(title) <= 255),
                 CONSTRAINT chk_activities_description_length 
-                    CHECK (description IS NULL OR LENGTH(description) <= 2000)
+                    CHECK (description IS NULL OR LENGTH(description) <= 2000),
+                CONSTRAINT chk_activities_cost 
+                    CHECK (cost >= 0)
             )
         `);
         await query('CREATE INDEX idx_activities_trip_id ON activities(trip_id)');

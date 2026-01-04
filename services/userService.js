@@ -33,7 +33,17 @@ export const createUser = async (email, passwordHash) => {
         if (error.code === '23505') {
             throw new AppError('Email already exists', 409);
         }
-        throw error;
+        // Handle undefined table error
+        if (error.code === '42P01') {
+            throw new AppError('Database tables not found. Please run the database setup script.', 500);
+        }
+        // Re-throw AppError as-is
+        if (error instanceof AppError) {
+            throw error;
+        }
+        // For other database errors, provide more context
+        console.error('Database error in createUser:', error);
+        throw new AppError(`Database error: ${error.message}`, 500);
     }
 };
 
@@ -53,7 +63,12 @@ export const findByEmail = async (email) => {
 
         return result.rows.length > 0 ? result.rows[0] : null;
     } catch (error) {
-        throw new AppError('Database error while finding user', 500);
+        // Handle undefined table error
+        if (error.code === '42P01') {
+            throw new AppError('Database tables not found. Please run the database setup script.', 500);
+        }
+        console.error('Database error in findByEmail:', error);
+        throw new AppError(`Database error: ${error.message}`, 500);
     }
 };
 
@@ -136,6 +151,25 @@ export const updateUserPassword = async (userId, passwordHash) => {
         }
     } catch (error) {
         throw new AppError('Database error while updating password', 500);
+    }
+};
+
+/**
+ * Delete a user
+ * @param {number} userId - User ID
+ */
+export const deleteUser = async (userId) => {
+    try {
+        const result = await query(
+            `DELETE FROM users WHERE id = $1`,
+            [userId]
+        );
+
+        if (result.rowCount === 0) {
+            throw new AppError('User not found', 404);
+        }
+    } catch (error) {
+        throw new AppError('Database error while deleting user', 500);
     }
 };
 

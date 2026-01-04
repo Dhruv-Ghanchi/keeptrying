@@ -15,9 +15,16 @@ const server = app.listen(PORT, async () => {
     console.log(`🚀 Server running on port ${PORT}`);
     console.log(`📝 Environment: ${config.nodeEnv}`);
     console.log(`🌐 API available at http://localhost:${PORT}/api`);
+    console.log(`\n✅ Server is ready! Keep this window open.\n`);
     
-    // Test database connection
-    await testConnection();
+    // Test database connection (don't block server start if DB fails)
+    try {
+        await testConnection();
+    } catch (error) {
+        console.error('⚠️  Database connection failed:', error.message);
+        console.error('   The server is running, but database operations will fail.');
+        console.error('   Please check your .env file and database setup.\n');
+    }
 });
 
 // Graceful shutdown

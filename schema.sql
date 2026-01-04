@@ -28,6 +28,9 @@ CREATE TABLE users (
     id SERIAL PRIMARY KEY,
     email VARCHAR(255) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
+    full_name VARCHAR(255),
+    avatar_url TEXT,
+    preferences JSONB,
     created_at TIMESTAMP NOT NULL DEFAULT NOW()
 );
 
@@ -87,6 +90,7 @@ CREATE TABLE activities (
     time TIME NOT NULL,
     title VARCHAR(255) NOT NULL,
     description TEXT,
+    cost DECIMAL(10, 2) DEFAULT 0.00,
     created_at TIMESTAMP NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
     
@@ -100,7 +104,9 @@ CREATE TABLE activities (
     CONSTRAINT chk_activities_title_length 
         CHECK (LENGTH(TRIM(title)) > 0 AND LENGTH(title) <= 255),
     CONSTRAINT chk_activities_description_length 
-        CHECK (description IS NULL OR LENGTH(description) <= 2000)
+        CHECK (description IS NULL OR LENGTH(description) <= 2000),
+    CONSTRAINT chk_activities_cost 
+        CHECK (cost >= 0)
 );
 
 -- Index on trip_id for fast queries like "get all activities for trip X"

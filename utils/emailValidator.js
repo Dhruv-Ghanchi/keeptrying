@@ -181,11 +181,19 @@ export const validateEmail = (email) => {
 /**
  * Express-validator custom validator function
  * Can be used with express-validator's .custom() method
+ * More lenient version that accepts any valid email format
  */
 export const customEmailValidator = (email) => {
-    const result = validateEmail(email);
-    if (!result.valid) {
-        throw new Error(result.error);
+    // First check basic format
+    if (!isValidEmailFormat(email)) {
+        throw new Error('Please provide a valid email address');
     }
+    
+    // Check for disposable emails (still block these)
+    if (isDisposableEmail(email)) {
+        throw new Error('Disposable email addresses are not allowed');
+    }
+    
+    // Accept any email with valid format (don't check TLD list)
     return true;
 };
