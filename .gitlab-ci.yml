@@ -296,7 +296,7 @@ docker:build:
     - echo "✅ Both Docker images built successfully"
     - docker images | grep globetrotter
   rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == "staging"'
 
 # =============================================================================
 # STAGE: security
@@ -377,7 +377,7 @@ deploy:production:
     name: production
     url: http://$DEPLOY_HOST:3001
   rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == "staging"'
       when: on_success
 
 # =============================================================================
@@ -415,5 +415,5 @@ verify:health:
       echo "✅ Post-deployment verification complete"
   allow_failure: true
   rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == "staging"'
       when: on_success
