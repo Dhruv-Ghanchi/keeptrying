@@ -1,0 +1,123 @@
+/**
+ * Dashboard Styles
+ */
+
+.dashboard-container {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - var(--header-height));
+}
+
+.dashboard-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+}
+
+.dashboard-layout {
+  display: grid;
+  grid-template-columns: 350px 1fr;
+  gap: var(--spacing-6);
+  width: 100%;
+}
+
+.dashboard-left {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+.dashboard-right {
+  background: var(--color-surface);
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-color);
+  padding: var(--spacing-6);
+  overflow-y: auto;
+  min-height: 600px;
+  display: flex;
+  flex-direction: column;
+}
+
+.view-mode-toggle {
+  display: flex;
+  gap: var(--spacing-2);
+  margin-bottom: var(--spacing-6);
+  padding: var(--spacing-2);
+  background: var(--color-bg-base);
+  border-radius: var(--border-radius-md);
+  border: 1px solid var(--border-color);
+}
+
+.view-mode-toggle button {
+  flex: 1;
+  padding: var(--spacing-2) var(--spacing-4);
+  background: transparent;
+  border: none;
+  border-radius: var(--border-radius-sm);
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  transition: all 0.2s ease;
+}
+
+.view-mode-toggle button:hover {
+  color: var(--color-text-main);
+  background: rgba(0, 0, 0, 0.03);
+}
+
+.view-mode-toggle button.active {
+  background: var(--color-surface);
+  color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Empty State / Select Trip Placeholder */
+.dashboard-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-grow: 1;
+  color: var(--color-text-muted);
+  text-align: center;
+  padding: var(--spacing-8);
+}
+
+.dashboard-empty-state svg {
+  color: var(--color-text-light);
+  margin-bottom: var(--spacing-4);
+}
+
+.dashboard-empty-state h3 {
+  font-size: 1.25rem;
+  color: var(--color-text-main);
+  margin-bottom: var(--spacing-2);
+}
+
+/* Responsive design */
+@media (max-width: 1024px) {
+  .dashboard-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-right {
+    padding: var(--spacing-4);
+    min-height: 400px;
+  }
+
+  .view-mode-toggle {
+    flex-wrap: wrap;
+    gap: var(--spacing-1);
+    padding: var(--spacing-1);
+  }
+
+  .view-mode-toggle button {
+    flex: 1 1 calc(50% - var(--spacing-1));
+    font-size: 0.8125rem;
+    padding: var(--spacing-2);
+  }
+}

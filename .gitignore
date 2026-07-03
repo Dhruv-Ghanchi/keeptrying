@@ -1,27 +1,65 @@
-# Dependencies
-node_modules/
-package-lock.json
+# =============================================================================
+# .gitignore — GlobeTrotter Enterprise Platform
+# =============================================================================
 
-# Environment variables
+# ── Secrets & Environment ────────────────────────────────────────────────────
 .env
+.env.local
+.env.*.local
 
-# Logs
+# ── Dependencies ─────────────────────────────────────────────────────────────
+node_modules/
+**/node_modules/
+
+# ── Lock files (committed at workspace root, excluded in sub-packages) ────────
+# Uncomment below only if you want to track lock files:
+# package-lock.json
+
+# ── Build Outputs ─────────────────────────────────────────────────────────────
+dist/
+build/
+.next/
+out/
+
+# ── Nx Cache ─────────────────────────────────────────────────────────────────
+.nx/cache/
+.nx/workspace-data/
+
+# ── Logs ─────────────────────────────────────────────────────────────────────
 logs/
 *.log
 npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+error.log
 
-# OS files
+# ── OS Files ─────────────────────────────────────────────────────────────────
 .DS_Store
 Thumbs.db
+desktop.ini
 
-# IDE
+# ── IDE & Editor ─────────────────────────────────────────────────────────────
 .vscode/
 .idea/
 *.swp
 *.swo
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
 
-# Build outputs
-dist/
-build/
+# ── Test Artifacts ────────────────────────────────────────────────────────────
+coverage/
+.nyc_output/
 
+# ── Docker Volumes (never commit) ─────────────────────────────────────────────
+postgres_data/
+keycloak_data/
 
+# ── Temporary / Scratch Files ─────────────────────────────────────────────────
+{
+*.tmp
+*.temp
+
+# ── Uploads ───────────────────────────────────────────────────────────────────
+uploads/

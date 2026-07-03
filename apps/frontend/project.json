@@ -1,0 +1,26 @@
+{
+  "name": "frontend",
+  "root": "apps/frontend",
+  "sourceRoot": "apps/frontend/src",
+  "projectType": "application",
+  "targets": {
+    "serve": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npm --prefix apps/frontend run dev -- --host 0.0.0.0 --port 3001"
+      }
+    },
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npm --prefix apps/frontend run build"
+      }
+    },
+    "preview": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npm --prefix apps/frontend run preview -- --host 0.0.0.0 --port 4173"
+      }
+    }
+  }
+}

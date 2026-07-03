@@ -1,0 +1,70 @@
+_format_version: "3.0"
+_transform: true
+
+# ==========================================
+# SECURE OIDC TOKEN FLOW (PHASE 1 COMPLETE)
+# ==========================================
+# 1. Frontend authenticates with Keycloak, receives access_token.
+# 2. Frontend includes `Authorization: Bearer <token>` on all API requests.
+# 3. Kong intercepts request at the `/api` route.
+# 4. Kong STRICTLY enforces that the `Authorization` header exists (Blocks if missing).
+# 5. Kong forwards request to Backend.
+# 6. Backend strictly verifies JWT signature using Keycloak JWKS and extracts `sub`.
+
+services:
+  - name: globetrotter-backend
+    url: http://backend:3000
+    routes:
+      - name: globetrotter-api-route
+        paths:
+          - /api
+        strip_path: false
+        methods:
+          - GET
+          - POST
+          - PUT
+          - PATCH
+          - DELETE
+          - OPTIONS
+    plugins:
+      # Simple header enforcement: block requests without Authorization header
+      - name: pre-function
+        config:
+          access:
+            - |
+              local method = kong.request.get_method()
+              if method == "OPTIONS" then
+                return
+              end
+              local auth = kong.request.get_header("Authorization")
+              if not auth then
+                return kong.response.exit(401, '{"success": false, "error": "Gateway Enforcement: Missing Authorization Header"}', {["Content-Type"] = "application/json"})
+              end
+              local path = kong.request.get_path()
+              if string.match(path, "^/api/admin") then
+                local token = string.match(auth, "Bearer%s+(.+)")
+                if token then
+                  local payload = string.match(token, "%.([^%.]+)%.")
+                  if payload then
+                    local b64 = payload:gsub("-", "+"):gsub("_", "/")
+                    local remainder = #b64 % 4
+                    if remainder > 0 then
+                      b64 = b64 .. string.rep("=", 4 - remainder)
+                    end
+                    local decoded = ngx.decode_base64(b64)
+                    if decoded and not string.match(decoded, '"admin"') then
+                      return kong.response.exit(403, '{"success": false, "error": "Gateway Enforcement: Admin Role Required"}', {["Content-Type"] = "application/json"})
+                    end
+                  end
+                end
+              end
+          log:
+            - |
+              local auth_present = kong.request.get_header("Authorization") and "yes" or "no"
+              local upstream = "none"
+              local service = kong.router.get_service()
+              if service and service.name then
+                upstream = service.name
+              end
+              local log_json = string.format('{"event":"KONG_ACCESS","upstream":"%s","status":%d,"path":"%s","auth_header":"%s"}', upstream, kong.response.get_status(), kong.request.get_path(), auth_present)
+              kong.log.notice(log_json)

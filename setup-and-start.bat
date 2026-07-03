@@ -39,22 +39,18 @@ if not exist node_modules (
     echo.
 )
 
-REM Check database tables
-echo Checking database setup...
-node diagnose-signup.js
+REM Initialize database schema (checks and fixes automatically)
+echo Initializing database schema...
+node scripts/init-database.js
 if errorlevel 1 (
     echo.
-    echo ⚠️  Database setup issue detected!
+    echo ⚠️  Database initialization failed!
+    echo Please check your database connection and .env file.
     echo.
-    echo Would you like to create the database tables? (Y/N)
-    set /p create_tables=
-    if /i "%create_tables%"=="Y" (
-        echo Creating database tables...
-        node create-tables.js
-        echo.
-    )
-    echo.
+    pause
+    exit /b 1
 )
+echo.
 
 REM Start the server
 echo ========================================
@@ -68,4 +64,5 @@ echo.
 node server.js
 
 pause
+
 

@@ -1,0 +1,19 @@
+- `[x]` **Phase 1: Project Skeleton & Configuration**
+  - `[x]` Setup Tailwind Config & PostCSS 
+  - `[x]` Create global `index.css`
+  - `[x]` Outline Directory Structure
+- `[x]` **Phase 2: Core App Shell & Layout**
+  - `[x]` `Landing.jsx` (Hero & CTA)
+  - `[x]` `Sidebar.jsx` (+ New Journey Button)
+  - `[x]` `Topbar.jsx` (Profile & Logout)
+  - `[x]` `MainLayout.jsx` (Responsive Desktop Shell)
+  - `[x]` `App.jsx` (Router Configuration with `MainLayout`)
+- `[x]` **Phase 3: Trips Features**
+  - `[x]` `TripList.jsx` (Sidebar integration)
+  - `[x]` `EmptyState.jsx`
+  - `[x]` `TripForm.jsx` (Creation Modal)
+  - `[x]` Wiring Axios state hooks
+- `[x]` **Phase 4: Polish & Error Boundaries**
+  - `[x]` Framer Motion animations
+  - `[x]` Skeleton Loaders
+  - `[x]` Global Error Boundary

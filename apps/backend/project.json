@@ -1,0 +1,38 @@
+{
+  "name": "backend",
+  "root": "apps/backend",
+  "sourceRoot": "apps/backend",
+  "projectType": "application",
+  "targets": {
+    "serve": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npm --prefix apps/backend run start"
+      }
+    },
+    "dev": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npm --prefix apps/backend run dev"
+      }
+    },
+    "db:init": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npm --prefix apps/backend run db:init"
+      }
+    },
+    "db:verify": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npm --prefix apps/backend run db:verify"
+      }
+    },
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npm --prefix apps/backend run db:verify"
+      }
+    }
+  }
+}

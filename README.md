@@ -1,168 +1,205 @@
-# 🌍 GlobeTrotter — Intelligent Travel Planner
-*A full-stack, database-driven travel planning platform built for the Odoo Hackathon.*
+# GlobeTrotter 🌍
 
-GlobeTrotter helps users plan, organize, and manage their trips effortlessly. It combines a robust Node.js/Express backend with a modern React frontend to provide a seamless travel planning experience.
+> Enterprise-grade travel planning platform built on a modern microservices architecture.
 
----
-
-## 🎯 Why This Project Stands Out
-
-*   **Fully Dynamic & Database-Driven:** No mock data; everything persists in PostgreSQL.
-*   **Strong Backend Architecture:** Clean REST API design with solid SQL aggregation logic.
-*   **Secure:** Proper authentication (JWT + bcrypt) and data isolation.
-*   **Production-Ready Features:** Password hashing, image uploads, and input validation.
+[![GitLab CI/CD](https://img.shields.io/badge/CI/CD-GitLab-orange?logo=gitlab)](https://gitrepo.futurescapetech.com/developers/odoo-globe-trotter)
+[![Docker](https://img.shields.io/badge/Docker-Compose-blue?logo=docker)](./docker-compose.yml)
+[![Keycloak](https://img.shields.io/badge/Auth-Keycloak-green?logo=keycloak)](https://www.keycloak.org/)
+[![Kong](https://img.shields.io/badge/Gateway-Kong-blue)](https://konghq.com/)
 
 ---
 
-## 🚀 Key Features
+## Architecture Overview
 
-### 1. **User Authentication & Security**
-*   **Secure Signup & Login:** BCrypt password hashing and JWT stateless authentication.
-*   **Protected Routes:** Middleware ensures only authenticated users access private data.
-
-### 2. **Comprehensive Profile Management**
-*   **Profile Customization:** Update Name, Email, and preferences (Language, Currency).
-*   **Avatar Upload:** **[NEW]** Direct image upload support using `multer` with static file serving.
-*   **Password Security:** **[NEW]** Secure "Change Password" feature with current password verification.
-*   **Account Deletion:** Full account removal for data privacy.
-
-### 3. **Trip Planning**
-*   **Trip Management:** Create, view, update, delete trips.
-*   **Smart Itineraries:** Visualize daily plans based on destination and dates.
-*   **Budget Tracking:** Monitor trip costs effectively.
-
-### 4. **Activity Scheduling**
-*   **Dynamic Activities:** Add specific activities to trips with location and cost details.
-*   **Real-time Updates:** Changes reflect immediately across the dashboard.
-
----
-
-## 🖼️ Screenshots
-
-| Login & Signup | Dashboard |
-|---------------|-----------|
-| ![Login](screenshots/login.png) | ![Dashboard](screenshots/dashboard.png) |
-
-| Trips | Itinerary |
-|------|-----------|
-| ![Trips](screenshots/trips.png) | ![Itinerary](screenshots/itinerary.png) |
-
----
-
-## 🛠️ Technology Stack
-
-### Backend
-*   **Runtime:** [Node.js](https://nodejs.org/)
-*   **Framework:** [Express.js](https://expressjs.com/)
-*   **Database:** [PostgreSQL](https://www.postgresql.org/)
-*   **Authentication:** `jsonwebtoken` (JWT)
-*   **Security:** `bcryptjs` (Hashing), `cors` (CORS)
-*   **File Upload:** `multer`
-*   **Validation:** `express-validator`
-
-### Frontend
-*   **Framework:** [React](https://react.dev/)
-*   **Build Tool:** [Vite](https://vitejs.dev/)
-*   **Routing:** `react-router-dom`
-*   **HTTP Client:** `axios`
-*   **Styling:** Custom CSS with responsive design
+```
+Browser (React + Vite)
+        │
+        │ HTTPS :3001
+        ▼
+┌─────────────────┐
+│    Frontend     │  React 18, Vite, TailwindCSS
+│  (port 3001)    │  Keycloak OIDC authentication
+└────────┬────────┘
+         │ API calls to :8000
+         ▼
+┌─────────────────┐
+│  Kong Gateway   │  API Gateway, JWT validation,
+│  (port 8000)    │  rate limiting, routing
+└────────┬────────┘
+         │ proxied to :3000
+         ▼
+┌─────────────────┐
+│    Backend      │  Node.js + Express
+│  (port 3000)    │  REST API, RBAC, business logic
+└────────┬────────┘
+         │
+    ┌────┴────┐
+    ▼         ▼
+┌───────┐  ┌──────────┐
+│  PG   │  │ Keycloak │
+│:5432  │  │  :8080   │
+└───────┘  └──────────┘
+PostgreSQL   Identity Provider
+```
 
 ---
 
-## ⚙️ Installation & Setup
+## Quick Start (Local Development)
 
 ### Prerequisites
-*   Node.js (v18+ recommended)
-*   PostgreSQL installed and running
 
-### 1. Database Setup
-Create a PostgreSQL database named `travel_planner`:
-```sql
-CREATE DATABASE travel_planner;
-```
-*Note: The application will automatically create necessary tables on the first run.*
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (v24+)
+- [Git](https://git-scm.com/)
 
-### 2. Backend Setup
-Navigate to the root directory:
+### 1. Clone the repository
+
 ```bash
-# Install dependencies
-npm install
-
-# Start the server (runs on port 3000)
-npm run dev
+git clone https://gitrepo.futurescapetech.com/developers/odoo-globe-trotter.git
+cd odoo-globe-trotter
 ```
 
-### 3. Frontend Setup
-Open a new terminal and navigate to the `frontend` folder:
+### 2. Configure environment
+
 ```bash
-cd frontend
+cp .env.example .env
+# Edit .env with your local values (see .env.example for reference)
+```
 
-# Install dependencies
-npm install
+### 3. Start all services
 
-# Start the development server (runs on port 5173)
-npm run dev
+```bash
+docker compose up -d
+```
+
+### 4. Access the application
+
+| Service    | URL                                 |
+|------------|-------------------------------------|
+| Frontend   | http://localhost:3001               |
+| Kong API   | http://localhost:8000/api           |
+| Keycloak   | http://localhost:8080               |
+| Kong Admin | http://localhost:8001               |
+
+### 5. Health check
+
+```bash
+docker compose ps           # all containers should be "healthy"
+curl http://localhost:8000/api/health
 ```
 
 ---
 
-## 📡 API Documentation
+## Services
 
-### Authentication
-*   `POST /api/auth/signup` - Register a new user
-*   `POST /api/auth/login` - Login user
-*   `GET /api/auth/me` - Get current user info
-
-### Profile
-*   `GET /api/auth/profile` - Get full profile details
-*   `PUT /api/auth/profile` - Update profile info
-*   `PUT /api/auth/change-password` - Change password
-*   `DELETE /api/auth/profile` - Delete account
-
-### Uploads
-*   `POST /api/upload` - Upload an image file (returns URL)
-
-### Trips
-*   `GET /api/trips` - Get all trips
-*   `POST /api/trips` - Create a trip
-*   `GET /api/trips/:id` - Get trip details
-*   `PUT /api/trips/:id` - Update trip
-*   `DELETE /api/trips/:id` - Delete trip
-
-### Activities
-*   `GET /api/trips/:id/activities` - Get activities for a trip
-*   `POST /api/trips/:id/activities` - Add an activity
+| Service    | Image / Source          | Purpose                            |
+|------------|-------------------------|------------------------------------|
+| `postgres` | `postgres:16-alpine`    | Primary database                   |
+| `keycloak` | `keycloak:25.0`         | OIDC Identity Provider & RBAC      |
+| `backend`  | `./apps/backend`        | REST API (Node.js + Express)       |
+| `kong`     | `kong:3.7`              | API Gateway (declarative mode)     |
+| `frontend` | `./apps/frontend`       | React SPA (Vite + TailwindCSS)     |
 
 ---
 
-## 📂 Project Structure
+## Project Structure
 
 ```
-Odoo-Globe-Trotter/
-├── config/             # Database configuration
-├── controllers/        # Request handlers (business logic)
-├── middleware/         # Auth, validation, error handling
-├── routes/             # API route definitions
-├── services/           # Database interaction layer
-├── uploads/            # Stored user uploaded images
-├── utils/              # Helper functions (JWT, Hashing)
-├── frontend/           # React Frontend Application
-│   ├── src/
-│   │   ├── components/ # Reusable UI components
-│   │   ├── context/    # Global state (Auth)
-│   │   ├── pages/      # Page components
-│   │   ├── services/   # API client services
-│   │   └── ...
-│   └── ...
-├── app.js             # Express app setup
-└── server.js          # API entry point
+odoo-globe-trotter/
+├── apps/
+│   ├── backend/          # Node.js Express API
+│   │   ├── controllers/  # Route handlers
+│   │   ├── middleware/   # Auth, validation, error handling
+│   │   ├── routes/       # Express router definitions
+│   │   ├── services/     # Business logic layer
+│   │   ├── config/       # DB, app configuration
+│   │   └── Dockerfile
+│   └── frontend/         # React + Vite SPA
+│       ├── src/
+│       │   ├── components/
+│       │   ├── context/
+│       │   ├── hooks/
+│       │   ├── pages/
+│       │   └── services/
+│       └── Dockerfile
+├── docker/
+│   ├── kong/kong.yml     # Kong declarative config
+│   └── postgres/         # PostgreSQL init scripts
+├── docs/                 # Architecture & API documentation
+├── .env.example          # Environment variable template
+├── .gitlab-ci.yml        # GitLab CI/CD pipeline
+├── docker-compose.yml    # Full stack orchestration
+└── nx.json               # Nx workspace configuration
 ```
 
 ---
 
-## 🤝 Contributing
-1.  Fork the repository
-2.  Create your feature branch (`git checkout -b feature/NewFeature`)
-3.  Commit your changes (`git commit -m 'Add some NewFeature'`)
-4.  Push to the branch (`git push origin feature/NewFeature`)
-5.  Open a Pull Request
+## CI/CD Pipeline
+
+The GitLab pipeline runs automatically on every push:
+
+| Stage      | Job(s)                        | Description                        |
+|------------|-------------------------------|------------------------------------|
+| `validate` | `validate:workspace`          | File presence & git hygiene checks |
+| `install`  | `install:backend/frontend`    | npm install for each app           |
+| `lint`     | `lint:backend/frontend`       | ESLint (non-fatal for missing cfg) |
+| `build`    | `build:frontend/backend`      | Vite build + syntax check          |
+| `test`     | `test:backend/frontend`       | Unit tests (pass-with-no-tests)    |
+| `docker`   | `docker:build`                | Build both Docker images           |
+| `security` | `security:secrets`            | Scan for committed secrets         |
+| `deploy`   | `deploy:production`           | SSH deploy to production server    |
+| `verify`   | `verify:health`               | Post-deploy health checks          |
+
+### Required GitLab CI/CD Variables (Protected)
+
+Set these in **Settings → CI/CD → Variables**:
+
+| Variable                 | Description                                      |
+|--------------------------|--------------------------------------------------|
+| `DEPLOY_HOST`            | Production server IP / hostname                  |
+| `DEPLOY_USER`            | SSH username                                     |
+| `DEPLOY_SSH_KEY`         | Private SSH key for deployment                   |
+| `DEPLOY_PATH`            | App directory on server (e.g. `/opt/globetrotter`) |
+| `VITE_API_URL`           | Production API URL (e.g. `http://server:8000/api`) |
+| `VITE_KEYCLOAK_URL`      | Production Keycloak realm URL                    |
+| `DB_PASSWORD`            | Production database password                     |
+| `KEYCLOAK_ADMIN_PASSWORD`| Production Keycloak admin password               |
+
+---
+
+## API Endpoints
+
+All API calls go through Kong Gateway at `http://localhost:8000/api`.
+
+| Method | Endpoint                          | Auth | Description                  |
+|--------|-----------------------------------|------|------------------------------|
+| GET    | `/api/health`                     | ❌   | Backend health check         |
+| GET    | `/api/trips`                      | ✅   | List user's trips            |
+| POST   | `/api/trips`                      | ✅   | Create a new trip            |
+| GET    | `/api/trips/:id`                  | ✅   | Get trip details             |
+| PUT    | `/api/trips/:id`                  | ✅   | Update trip                  |
+| DELETE | `/api/trips/:id`                  | ✅   | Delete trip                  |
+| GET    | `/api/trips/:id/activities`       | ✅   | List activities for trip     |
+| POST   | `/api/trips/:id/activities`       | ✅   | Add activity to trip         |
+| PUT    | `/api/activities/:id`             | ✅   | Update activity              |
+| DELETE | `/api/activities/:id`             | ✅   | Delete activity              |
+
+---
+
+## Authentication
+
+Authentication uses **Keycloak OIDC** (Authorization Code Flow + PKCE).
+
+- Login redirects to Keycloak
+- Token stored in memory (oidc-client-ts)
+- Kong validates JWT on every API request
+- Backend extracts Keycloak `sub` UUID as `user_id`
+
+**Default Keycloak Admin**: `admin` / see `.env`  
+**Default Realm**: `globetrotter`
+
+---
+
+## License
+
+This project is proprietary software developed for FutureScapeTech.  
+© 2026 FutureScapeTech. All rights reserved.
