@@ -56,7 +56,6 @@ variables:
       files:
         - package-lock.json
         - apps/backend/package.json
-        - apps/frontend/package.json
     paths:
       - .npm/
       - apps/backend/node_modules/
@@ -76,7 +75,6 @@ validate:workspace:
       files:
         - package-lock.json
         - apps/backend/package.json
-        - apps/frontend/package.json
     paths:
       - .npm/
       - apps/backend/node_modules/
